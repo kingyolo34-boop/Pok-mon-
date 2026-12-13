@@ -44,6 +44,11 @@ jobs:
           python3 scripts/apply_chapter1.py expansion
           grep -n 'trainerbattle_single TRAINER_FALLEN_ASHE_ROOK' expansion/data/maps/Route101/scripts.inc
 
+      - name: Apply Rook counter-starter theft and Eclipse meter (Chapter One v2)
+        run: |
+          python3 scripts/apply_chapter1_v2.py expansion
+          grep -n 'TRAINER_FALLEN_ASHE_ROOK_' expansion/data/maps/Route101/scripts.inc
+
       - name: Apply visible Fallen Ashe introduction and wasteland palette
         run: |
           python3 scripts/apply_visible_opening.py expansion
