@@ -41,6 +41,25 @@ x,y=max(candidates,key=lambda v:(v[0],-abs(v[1]-15)))
 for a in range(x+1,29): new[y*w+a]=ground
 assert (30,y) in reachable()
 assert all(new[b*w+a]==old[b*28+a] for a,b in reserved if 0<=a<28 and 0<=b<29)
+# Native landscaping: reuse existing primary ground and blocked terrain
+# patterns, with a clear looping path around three small planting islands.
+primary_ground=Counter(v for v in old if walk(v) and (v&1023)<512)
+primary_edge=Counter(v for v in old if not walk(v) and (v&1023)<512)
+path_tile=next((v for v in primary_ground if v!=ground),ground)
+rock_tile=next(iter(primary_edge),edge)
+for yy in range(7,26):
+    for xx in (30,35):
+        if walk(new[yy*w+xx]): new[yy*w+xx]=path_tile
+for yy in (7,15,25):
+    for xx in range(30,36):
+        if walk(new[yy*w+xx]): new[yy*w+xx]=path_tile
+for cy in (10,19,23):
+    for xx,yy in ((32,cy),(33,cy),(32,cy+1)):
+        if yy!=y: new[yy*w+xx]=rock_tile
+seen=reachable()
+assert (30,y) in seen
+assert all((30,yy) in seen for yy in range(7,26))
+assert all((35,yy) in seen for yy in range(7,26))
 layout.update(width=w,height=h)
 p.write_bytes(struct.pack("<"+"H"*len(new),*new))
 lp.write_text(json.dumps(data,indent=2)+"\n")
