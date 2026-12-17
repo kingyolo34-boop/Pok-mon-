@@ -15,10 +15,11 @@ assert len(pixels) == 46 * 4 * 64, len(pixels)
 assert hashlib.sha256(pixels).hexdigest() == "9a4faa17b9df12926a2b28c0716cbcf23ba99107da5384c5c225c57fe964a352", "Pixel art data mismatch"
 
 root = project / "data/tilesets/secondary/petalburg"
-palette = [(0,0,0), (22,20,31), (46,41,50), (86,76,79),
-           (127,108,99), (184,150,121), (65,43,45), (124,65,56),
-           (208,85,47), (249,149,59), (255,215,109), (27,24,30),
-           (88,97,113), (151,153,157), (178,151,82), (232,216,178)]
+# V3 first palette pass: warm terracotta and readable masonry.
+palette = [(0,0,0), (24,24,34), (52,49,59), (91,86,89),
+           (143,125,111), (201,172,139), (75,39,43), (143,61,53),
+           (216,94,54), (249,159,67), (255,222,133), (32,29,37),
+           (93,112,122), (164,175,171), (161,155,81), (244,224,187)]
 (root / "palettes/12.pal").write_text(
     "JASC-PAL\n0100\n16\n" + "".join(f"{r} {g} {b}\n" for r,g,b in palette),
     encoding="utf-8")
@@ -33,5 +34,17 @@ for n in range(46 * 4):
     y = index // 16 * 8
     tile = Image.frombytes("P", (8, 8), pixels[n*64:(n+1)*64])
     image.paste(tile,(x,y))
+# Add restrained highlights within solid areas of each hardware tile.
+for n in range(184):
+    index=160+n
+    ox,oy=index%16*8,index//16*8
+    for y in range(1,7):
+        for x in range(1,7):
+            p=(ox+x,oy+y)
+            c=image.getpixel(p)
+            if c not in (3,4,7,12): continue
+            if (x*13+y*7+n*11)%37!=0: continue
+            if all(image.getpixel((p[0]+dx,p[1]+dy))==c for dx,dy in ((-1,0),(1,0),(0,-1),(0,1))):
+                image.putpixel(p,{3:4,4:5,7:8,12:13}[c])
 image.save(source)
 print("Cinderfall v2 graphics: 46 enhanced 16x16 metatiles, no collision or warp changes")
