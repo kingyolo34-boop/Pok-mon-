@@ -94,6 +94,9 @@ jobs:
 
       # Experimental house overlay disabled while native Emerald-style architecture is redesigned.
 
+      - name: Enable running from the beginning
+        run: python3 scripts/enable_fallen_ashe_running.py expansion
+
       - name: Render actual Cinderfall map preview
         run: python3 scripts/preview_cinderfall.py expansion cinderfall-preview.png
 
