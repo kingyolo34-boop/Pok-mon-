@@ -37,5 +37,33 @@ d.line((2,34,61,34),fill=1,width=2)
 d.rectangle((43,3,51,18),fill=4,outline=1)
 d.line((44,10,50,10),fill=3)
 d.rectangle((41,2,53,5),fill=3,outline=1)
+# Distinct architectural variants share the same native palette.
+variant=sys.argv[2] if len(sys.argv)>2 else "home"
+if variant=="relief":
+    for y in range(9,32):
+        for x in range(2,62):
+            c=im.getpixel((x,y))
+            if c in (2,12,13): im.putpixel((x,y),{2:7,12:8,13:9}[c])
+    d.rectangle((25,17,38,29),fill=1)
+    d.rectangle((26,18,37,28),fill=15)
+    d.rectangle((30,19,33,27),fill=8)
+    d.rectangle((27,22,36,25),fill=8)
+elif variant=="supply":
+    d.rectangle((10,36,53,42),fill=2,outline=1)
+    for x in range(11,53,6):
+        d.rectangle((x,37,x+2,41),fill=13)
+    for x,y in ((3,51),(49,51)):
+        d.rectangle((x,y,x+10,y+9),fill=4,outline=1)
+        d.line((x+1,y+1,x+9,y+8),fill=6)
+        d.line((x+9,y+1,x+1,y+8),fill=6)
+elif variant=="abandoned":
+    for x in (13,43):
+        d.rectangle((x+2,39,x+7,45),fill=1)
+        d.line((x,38,x+9,46),fill=4,width=2)
+        d.line((x,46,x+9,38),fill=3,width=2)
+    d.polygon([(18,12),(26,12),(24,18),(30,22),(21,26),(16,20)],fill=1)
+    d.line((47,48,43,53,46,57),fill=1)
+elif variant!="home":
+    raise ValueError(variant)
 im.save(out,transparency=0)
 print("Created 64x64 indexed house prototype:",out)
