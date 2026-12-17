@@ -46,5 +46,26 @@ for n in range(184):
             if (x*13+y*7+n*11)%37!=0: continue
             if all(image.getpixel((p[0]+dx,p[1]+dy))==c for dx,dy in ((-1,0),(1,0),(0,-1),(0,1))):
                 image.putpixel(p,{3:4,4:5,7:8,12:13}[c])
+# Architectural surface detailing: staggered courses on broad roof and wall
+# surfaces, retaining existing outlines, openings and transparent pixels.
+original=image.copy()
+for m in range(46):
+    def point(x,y):
+        n=160+m*4+(y//8)*2+x//8
+        return (n%16*8+x%8,n//16*8+y%8)
+    for y in range(1,15):
+        for x in range(1,15):
+            p=point(x,y)
+            c=original.getpixel(p)
+            if c not in (4,7): continue
+            if not all(original.getpixel(point(x+dx,y+dy))==c for dx,dy in ((-1,0),(1,0),(0,-1),(0,1))): continue
+            if c==7:
+                if y%4==0: image.putpixel(p,6)
+                elif y%4==1: image.putpixel(p,8)
+                elif (x+(y//4%2)*3)%6==0: image.putpixel(p,6)
+            else:
+                if y%5==0: image.putpixel(p,3)
+                elif (x+(y//5%2)*4)%8==0: image.putpixel(p,3)
+                elif y%5==1 and x%3==0: image.putpixel(p,5)
 image.save(source)
 print("Cinderfall v2 graphics: 46 enhanced 16x16 metatiles, no collision or warp changes")
