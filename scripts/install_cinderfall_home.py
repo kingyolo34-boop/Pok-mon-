@@ -26,6 +26,10 @@ image=Image.new("P",(128,256),0)
 image.putpalette(old.getpalette())
 image.paste(old,(0,0))
 next_tile=start
+cache={}
+for n in range(start):
+    x,y=n%16*8,n//16*8
+    cache.setdefault(old.crop((x,y,x+8,y+8)).tobytes(),n)
 with tempfile.TemporaryDirectory() as tmp:
     for building,(doorx,doory,variant) in enumerate(((5,8,"home"),(7,16,"relief"),(23,9,"supply"),(14,23,"abandoned"))):
         p=Path(tmp)/(variant+".png")
@@ -44,12 +48,24 @@ with tempfile.TemporaryDirectory() as tmp:
                 assert idx<count
                 entries=list(struct.unpack_from("<8H",meta,idx*16))
                 for q in range(4):
-                    n=next_tile
-                    next_tile+=1
-                    assert n<512, "Secondary tile budget exceeded"
                     sx,sy=mx*16+(q%2)*8,my*16+(q//2)*8
-                    image.paste(art.crop((sx,sy,sx+8,sy+8)),(n%16*8,n//16*8))
-                    entries[4+q]=(512+n)|(12<<12)
+                    tile=art.crop((sx,sy,sx+8,sy+8))
+                    key=tile.tobytes()
+                    flip=0
+                    n=None
+                    for transform,flag in ((None,0),(Image.Transpose.FLIP_LEFT_RIGHT,1024),(Image.Transpose.FLIP_TOP_BOTTOM,2048)):
+                        candidate=key if transform is None else tile.transpose(transform).tobytes()
+                        if candidate in cache:
+                            n=cache[candidate]
+                            flip=flag
+                            break
+                    if n is None:
+                        n=next_tile
+                        next_tile+=1
+                        assert n<512, "Secondary tile budget exceeded after deduplication"
+                        image.paste(tile,(n%16*8,n//16*8))
+                        cache[key]=n
+                    entries[4+q]=(512+n)|(12<<12)|flip
                 newid=len(meta)//16
                 meta.extend(struct.pack("<8H",*entries))
                 attrs.extend(attrs[idx*stride:(idx+1)*stride])
