@@ -97,6 +97,9 @@ jobs:
       - name: Enable running from the beginning
         run: python3 scripts/enable_fallen_ashe_running.py expansion
 
+      - name: Extend Cinderfall native terrain
+        run: python3 scripts/rebuild_cinderfall_native.py expansion
+
       - name: Render actual Cinderfall map preview
         run: python3 scripts/preview_cinderfall.py expansion cinderfall-preview.png
 
