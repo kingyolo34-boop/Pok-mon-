@@ -92,6 +92,16 @@ jobs:
           print("Polished Cinderfall tiles:",i.size)
           PY
 
+      - name: Render actual Cinderfall map preview
+        run: python3 scripts/preview_cinderfall.py expansion cinderfall-preview.png
+
+      - name: Upload actual map preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cinderfall-map-preview
+          path: cinderfall-preview.png
+          if-no-files-found: error
+
       - name: Compile a real native GBA ROM
         working-directory: expansion
         run: |
