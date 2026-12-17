@@ -92,8 +92,7 @@ jobs:
           print("Polished Cinderfall tiles:",i.size)
           PY
 
-      - name: Install original timber home
-        run: python3 scripts/install_cinderfall_home.py expansion
+      # Experimental house overlay disabled while native Emerald-style architecture is redesigned.
 
       - name: Render actual Cinderfall map preview
         run: python3 scripts/preview_cinderfall.py expansion cinderfall-preview.png
